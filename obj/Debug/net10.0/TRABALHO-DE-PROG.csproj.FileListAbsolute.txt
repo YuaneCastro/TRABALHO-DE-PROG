@@ -1,0 +1,15 @@
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\bin\Debug\net10.0\TRABALHO-DE-PROG.exe
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\bin\Debug\net10.0\TRABALHO-DE-PROG.deps.json
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\bin\Debug\net10.0\TRABALHO-DE-PROG.runtimeconfig.json
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\bin\Debug\net10.0\TRABALHO-DE-PROG.dll
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\bin\Debug\net10.0\TRABALHO-DE-PROG.pdb
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.AssemblyInfoInputs.cache
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.AssemblyInfo.cs
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.csproj.CoreCompileInputs.cache
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.sourcelink.json
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.dll
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\refint\TRABALHO-DE-PROG.dll
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.pdb
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\TRABALHO-DE-PROG.genruntimeconfig.cache
+C:\Users\admin\OneDrive\Ambiente de Trabalho\TRABALHO-DE-PROG\obj\Debug\net10.0\ref\TRABALHO-DE-PROG.dll

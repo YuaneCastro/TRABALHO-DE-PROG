@@ -1,0 +1,11 @@
+﻿public class Program{
+    public static void Main(string[] args){
+        Console.WriteLine("=================================================\n        Bem-vindo ao jogo de colonização!\n=================================================");
+        Console.WriteLine("ESTA É A LISTA DE COMANDOS INICIAIS:");
+        Console.WriteLine("|CRIAR JOGADOR| = 'RJ' + '<NOME_DO_JOADOR>'");
+        Console.WriteLine("|LISTAR JOGADORES| = 'LJ'");
+        Console.WriteLine("|INICIAR PARTIDA| = 'IP' + '<NOME_DO_JOGADOR-1>'+ '<NOME_DO_JOGADOR-2>'+ ...");
+    
+        co
+    }
+}

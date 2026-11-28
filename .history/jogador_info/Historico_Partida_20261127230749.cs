@@ -1,0 +1,42 @@
+public class HistoricoPartida
+{
+    public int _numeroPartidas;
+    public int _numeroVitorias;
+    public int _numeroDerrotas;
+    public int _numeroEmpates;
+    
+    //OBTER 
+    public int ObterNumeroPartidas()
+    {
+        return _numeroPartidas;
+    }
+    public int ObterNumeroVitorias()
+    {
+        return _numeroVitorias;
+    }
+    public int ObterNumeroEmpates()
+    {
+        return _numeroEmpates;
+    }
+    public int ObterNumeroDerrotas()
+    {
+        return _numeroDerrotas;
+    }
+    
+    
+    public void RegistrarVitoria()
+    {
+        _numeroPartidas++;
+        _numeroVitorias++;
+    }
+    public void RegistrarDerrota()
+    {
+        _numeroPartidas++;
+        _numeroDerrotas++;
+    }
+    public void RegistrarEmpate()
+    {
+        _numeroPartidas++;
+        _numeroEmpates++;
+    }
+}

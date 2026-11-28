@@ -2,6 +2,12 @@
 {
     public static void Main(string[] args)
     {
+        void exibirErro()
+        {
+            Console.WriteLine("Instrução inválida.");
+        }
+        List<Jogador> Jogadores = new List<Jogador>();
+        List<Participante> Participantes = new List<Participante>();
         while (true)
         {
             Console.WriteLine("Digite o comando desejado:");
@@ -16,16 +22,61 @@
             switch (comandos[0])
             {
                 case "RJ":
-                    //criar jogador
+                //criar jogador
+                // se o total de espacos for difernte de dois entao exibe erro
+                // porque o comando deve ter apenas o comando e o nome
+                    if (comandos.Length != 2)
+                    {
+                        exibirErro();
+                    }
+                    else
+                    {
+                        //verificar se o nome ja existe na lista de jogadores
+                        // se existir= entao a variavel é true/ exibe erro/ nao guarda ou add na lista
+                        // se nao existir a variavel permanece false/ adiciona-se um nome jogador a lista
+                        bool existe = false;
+                        foreach (Jogador existeJ in Jogadores)
+                        {
+                            if (existeJ.RetornarNome() == comandos[1])
+                            {
+                                existe = true;
+                            }
+                        }
+                        if (existe)
+                        {
+                            Console.WriteLine("Jogador existente.");
+                        }
+                        else
+                        {
+                            string nome = comandos[1];
+                            Jogadores.Add(new Jogador(nome));
+                            Console.WriteLine("Jogador registado com sucesso.");
+                        }
+                    }
                     break;
                 case "LJ":
                     //listar jogadores
+                    if(comandos.Length!=1){
+                        exibirErro();
+                    }
+                    else
+                    {
+                        if(Jogadores.Count == 0){
+                            Console.WriteLine("Sem jogadores registados.");
+                        }
+                        else
+                        {
+                            for(int i=0; i< Jogadores.Count; i++){
+                                Console.WriteLine($"{i+1} - {Jogadores[i].RetornarNome}");
+                            }
+                        }
+                    }
                     break;
                 case "IJ":
                     //iniciar partida
                     break;
                 default:
-                    Console.WriteLine("Instrução inválida.");
+                    exibirErro();
                     break;
             }
         }

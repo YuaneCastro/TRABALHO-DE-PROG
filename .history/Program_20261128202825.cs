@@ -1,0 +1,70 @@
+﻿public class Program
+{
+    public static void Main(string[] args)
+    {
+        void eibirErro()
+        {
+            Console.WriteLine("Instrução inválida.");
+        }
+        List<Jogador> Jogadores = new List<Jogador>();
+        List<Participante> Participantes = new List<Participante>();
+        while (true)
+        {
+            Console.WriteLine("Digite o comando desejado:");
+            string comando = Console.ReadLine();
+            if (comando == null || comando.Trim() == "")
+            {
+                return;
+            }
+            string[] comandos = comando.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            //Console.WriteLine("ESTA É A LISTA DE COMANDOS INICIAIS:\n|CRIAR JOGADOR| = 'RJ' + '<NOME_DO_JOADOR>'\n|LISTAR JOGADORES| = 'LJ'\n|INICIAR PARTIDA| = 'IJ' + '<NOME_DO_JOGADOR-1>'+ '<NOME_DO_JOGADOR-2>'+ ...\n\n\n|ATENCAO: O JOGO SO COMECA COM MINIMO 2 JOGADORES E NO MAXIMO 4 JOGADORES|\n");
+            //Console.WriteLine("Digite o comando desejado:");
+            switch (comandos[0])
+            {
+                case "RJ":
+                //criar jogador
+                // se o total de espacos for difernte de dois entao exibe erro
+                // porque o comando deve ter apenas o comando e o nome
+                    if (comandos.Length != 2)
+                    {
+                        eibirErro();
+                    }
+                    else
+                    {
+                        //verificar se o nome ja existe na lista de jogadores
+                        // se existir= entao a variavel é true/ exibe erro/ nao guarda ou add na lista
+                        // se nao existir a variavel permanece false/ adiciona-se um nome jogador a lista
+                        bool existe = false;
+                        foreach (Jogador existeJ in Jogadores)
+                        {
+                            if (existeJ.RetornarNome() == comandos[1])
+                            {
+                                existe = true;
+                            }
+                        }
+                        if (existe)
+                        {
+                            Console.WriteLine("Jogador existente.");
+                        }
+                        else
+                        {
+                            string nome = comandos[1];
+                            Jogadores.Add(new Jogador(nome));
+                            Console.WriteLine("Jogador registado com sucesso.");
+                        }
+                    }
+                    break;
+                case "LJ":
+                    //listar jogadores
+                    if(comandos.)
+                    break;
+                case "IJ":
+                    //iniciar partida
+                    break;
+                default:
+                    eibirErro();
+                    break;
+            }
+        }
+    }
+}

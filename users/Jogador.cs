@@ -8,6 +8,9 @@ public class Jogador
         _historicoPartida = new HistoricoPartida();
     }
 
+    public HistoricoPartida RetornarHistorico(){
+        return _historicoPartida;
+    }
     public string RetornarNome(){
         return _nome;
     }

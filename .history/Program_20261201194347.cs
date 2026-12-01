@@ -1,0 +1,170 @@
+﻿public class Program
+{
+    public static void Main(string[] args)
+    {
+        void exibirErro()
+        {
+            Console.WriteLine("Instrução inválida.");
+        }
+        Jogador ProcurarJogador(List<Jogador> jogadores, string nome)
+        {
+            foreach (Jogador jogador in jogadores)
+            {
+                if (jogador.RetornarNome() == nome)
+                {
+                    return jogador;
+                }
+            }
+            return null;
+        }
+
+        List<Jogador> Jogadores = new List<Jogador>();
+        List<Participante> Participantes = new List<Participante>();
+        while (true)
+        {
+            Console.WriteLine("Digite o comando desejado:");
+            string? comando = Console.ReadLine();
+            if (comando == null || comando.Trim() == "")
+            {
+                return;
+            }
+            string[] comandos = comando.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            //Console.WriteLine("ESTA É A LISTA DE COMANDOS INICIAIS:\n|CRIAR JOGADOR| = 'RJ' + '<NOME_DO_JOADOR>'\n|LISTAR JOGADORES| = 'LJ'\n|INICIAR PARTIDA| = 'IJ' + '<NOME_DO_JOGADOR-1>'+ '<NOME_DO_JOGADOR-2>'+ ...\n\n\n|ATENCAO: O JOGO SO COMECA COM MINIMO 2 JOGADORES E NO MAXIMO 4 JOGADORES|\n");
+            //Console.WriteLine("Digite o comando desejado:");
+            switch (comandos[0])
+            {
+                case "RJ":
+                    //criar jogador
+                    // se o total de espacos for difernte de dois entao exibe erro
+                    // porque o comando deve ter apenas o comando e o nome
+                    if (comandos.Length != 2)
+                    {
+                        exibirErro();
+                    }
+                    else
+                    {
+                        //verificar se o nome ja existe na lista de jogadores
+                        // se existir= entao a variavel é true/ exibe erro/ nao guarda ou add na lista
+                        // se nao existir a variavel permanece false/ adiciona-se um nome jogador a lista
+                        bool existe = false;
+                        foreach (Jogador existeJ in Jogadores)
+                        {
+                            if (existeJ.RetornarNome() == comandos[1])
+                            {
+                                existe = true;
+                            }
+                        }
+                        if (existe)
+                        {
+                            Console.WriteLine("Jogador existente.");
+                        }
+                        else
+                        {
+                            string nome = comandos[1];
+                            Jogadores.Add(new Jogador(nome));
+                            Console.WriteLine("Jogador registado com sucesso.");
+                        }
+                    }
+                    break;
+                case "LJ":
+                    //listar jogadores
+                    if (comandos.Length != 1)
+                    {
+                        exibirErro();
+                    }
+                    else
+                    {
+                        if (Jogadores.Count == 0)
+                        {
+                            Console.WriteLine("Sem jogadores registados.");
+                        }
+                        else
+                        {
+                            //retornar
+                            //Nome n_partidas n_vitorias n_empates n_derrotas
+                            List<Jogador> JogadoresOrdenados = new List<Jogador>(Jogadores);
+                            JogadoresOrdenados.Sort((j1, j2) =>
+                            {
+                                int vitorias_j1 = j1.RetornarHistorico().RetornarNumeroVitorias();
+                                int vitorias_j2 = j2.RetornarHistorico().RetornarNumeroVitorias();
+                                if (vitorias_j1 > vitorias_j2)
+                                {
+                                    return -1;
+                                
+                            });
+                            for (int i = 0; i < JogadoresOrdenados.Count; i++)
+                            {
+                                Console.WriteLine($"{JogadoresOrdenados[i].RetornarNome()} {JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroPartidas()} {JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroVitorias()} {JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroEmpates()} {JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroDerrotas()}");
+                            }
+                        }
+                    }
+                    break;
+                case "IJ":
+                    //iniciar partida
+                    // VERIFIICA NUMERO DE JOGADORES SUFICIENTES
+                    if (comandos.Length < 3 || comandos.Length > 5)
+                    {
+                        exibirErro();
+                    }
+                    else
+                    {
+                        // VERIFICA SE TODOS OS NOMES EXISTEM
+                        // envio como parametro um nome e a lista de jogadores
+                        // ele procura o nome na lista
+                        // - se encontrar retorna o nome
+                        // - senao retorna um texto vazio e se for vazio  a variavel é false
+                        bool existem = true;
+                        for (int i = 1; i < comandos.Length; i++)
+                        {
+                            if (ProcurarJogador(Jogadores, comandos[i]) == null)
+                            {
+                                existem = false;
+                            }
+                        }
+
+                        //VERIFICAR SE NAO ESTAO REPETITDOS
+                        // COMPARA O PRIMEIRO NOME COM OS PROXIMOS E SUCESSIVAMENTE
+                        bool repetidos = false;
+                        for (int i = 1; i < comandos.Length; i++)
+                        {
+                            for (int j = i + 1; j < comandos.Length; j++)
+                            {
+                                if (comandos[i] == comandos[j])
+                                {
+                                    repetidos = true;
+                                }
+                            }
+                        }
+
+                        if (!existem)
+                        { // se nao exitem
+                            // nao esquecer que o if considera sempre o bool como true
+                            // se for falso( que nao existem)
+                            Console.WriteLine("Jogador inexistente.");
+                        }
+                        else if (repetidos)
+                        { // nao esquecer que o if considera sempre o bool como true
+                            //como eles sao repetidos entao
+                            Console.WriteLine("Jogador repetido.");
+                        }
+                        else
+                        {
+                            // se eles existirem e nao forem repetidos podemos criar
+                            // limmpo a lista de participantes e crio a nova com os jogadores
+                            Participantes.Clear();
+                            for (int i = 1; i < comandos.Length; i++)
+                            {
+                                Jogador InfoJogador = ProcurarJogador(Jogadores, comandos[i]);
+                                Participantes.Add(new Participante(InfoJogador, i));
+                            }
+                            // comecar jogo
+                        }
+                    }
+                    break;
+                default:
+                    exibirErro();
+                    break;
+            }
+        }
+    }
+}

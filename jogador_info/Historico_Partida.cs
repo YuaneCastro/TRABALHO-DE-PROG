@@ -6,19 +6,19 @@ public class HistoricoPartida
     private int _numeroEmpates;
     
     //OBTER OS DADOS
-    public int ObterNumeroPartidas()
+    public int RetornarNumeroPartidas()
     {
         return _numeroPartidas;
     }
-    public int ObterNumeroVitorias()
+    public int RetornarNumeroVitorias()
     {
         return _numeroVitorias;
     }
-    public int ObterNumeroEmpates()
+    public int RetornarNumeroEmpates()
     {
         return _numeroEmpates;
     }
-    public int ObterNumeroDerrotas()
+    public int RetornarNumeroDerrotas()
     {
         return _numeroDerrotas;
     }

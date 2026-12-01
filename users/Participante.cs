@@ -5,11 +5,12 @@ public class Participante
     private Recursos _recursos;
     private int _numeroColonos;
     private bool _ativo;
-    public Participante(string nome)
+    public Participante(Jogador jogador, int numeroBase)
     {
-        _jogador = new Jogador(nome);
+        _jogador = jogador;
         _recursos = new Recursos();
-        //_historicoPartida = new HistoricoPartida();
+        _numeroBase = numeroBase;
+        _numeroColonos=0;
         _ativo = true;
     }
 }

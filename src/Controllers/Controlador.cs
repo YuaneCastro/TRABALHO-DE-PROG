@@ -157,6 +157,7 @@ public class Controlador
                             Participantes.Add(new Participante(InfoJogador, i));
                         }
                         // comecar jogo
+                        
                     }
                 }
                 break;

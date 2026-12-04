@@ -1,0 +1,88 @@
+public class Mapa
+{
+    //O MAPA E DE 8 LINHAS E 8 COLUNAS
+    private char[,] _terreno =
+    {
+        { 'P', 'G', 'P', 'M', 'M', 'P', 'G', 'P' },
+        { 'M', 'P', 'P', 'P', 'C', 'P', 'P', 'M' }, // linha 2 (B2 = Base 1, G2 = Base 3)
+        { 'P', 'P', 'G', 'P', 'P', 'G', 'P', 'P' },
+        { 'C', 'P', 'M', 'P', 'G', 'M', 'P', 'C' },
+        { 'C', 'P', 'M', 'G', 'P', 'M', 'P', 'C' },
+        { 'P', 'P', 'G', 'P', 'P', 'G', 'P', 'P' },
+        { 'M', 'P', 'P', 'C', 'P', 'P', 'P', 'M' }, // linha 7 (B7 = Base 4, G7 = Base 2)
+        { 'P', 'G', 'P', 'M', 'M', 'P', 'G', 'P' },
+    };
+    private Modulo[,] _modulos = new Modulo[8, 8];
+
+
+    public char 
+    public bool CoordenadaValida(string coordenada)
+    {
+        if (coordenada.Length != 2)
+        {
+            return false;
+        }
+        char letra = coordenada[0];
+        char numero = coordenada[1];
+        if (letra < 'A' || letra > 'H')
+        {
+            return false;
+        }
+        if (numero < '1' || numero > '8')
+        {
+            return false;
+        }
+        return true;
+    }
+    // QUANDO O JOGADOR ESCOLHE UMA COORDENADA, ELA E CONVERTIDA PARA LINHA E COLUNA, POIS O MAPA E UM ARRAY DE 2 DIMENSOES
+    // se for 1 sera =0 porque as posicoes da matriz comecao em 0 e nao em 1, assim acontece no A
+    public int RetornarLinha(string coordenada)
+    {
+        switch (coordenada[1])
+        {
+            case '1':
+                return 0;
+            case '2':
+                return 1;
+            case '3':
+                return 2;
+            case '4':
+                return 3;
+            case '5':
+                return 4;
+            case '6':
+                return 5;
+            case '7':
+                return 6;
+            case '8':
+                return 7;
+            default:
+                return -1;
+        }
+    }
+
+    public int RetornarColuna(string coordenada)
+    {
+        switch (coordenada[0])
+        {
+            case 'A':
+                return 0;
+            case 'B':
+                return 1;
+            case 'C':
+                return 2;
+            case 'D':
+                return 3;
+            case 'E':
+                return 4;
+            case 'F':
+                return 5;
+            case 'G':
+                return 6;
+            case 'H':
+                return 7;
+            default:
+                return -1;
+        }
+    }
+}

@@ -1,0 +1,6 @@
+public class Mapa
+{
+    private char[,] _terreno = {};
+
+
+}

@@ -1,0 +1,21 @@
+public class Mapa
+{
+    //O MAPA E DE 8 LINHAS E 8 COLUNAS
+    private char[,] _terreno = {};
+    private Modulo[,] _modulos =new Modulo[8,8];
+
+    public bool CoordenadaValida(string coordenada){
+        if(coordenada.Length!=2){
+            return false;
+        }
+        char letra=coordenada[0];
+        char numero=coordenada[1];
+        if(letra<'A'||letra>'H'){
+            return false;
+        }
+        if(numero<'1'||numero>'8'){
+            return false;
+        }
+        return true;
+    }
+}

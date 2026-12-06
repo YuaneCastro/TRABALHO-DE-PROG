@@ -6,10 +6,10 @@ public class Modulo{
         _tipo=tipo;
         _numeroDono=Dono;
     }
-    public char RetornoTipo(){
+    public char RetornarTipo(){
         return _tipo;
     }
-    public int RetornarDono(){
+    public int RetornarnumeroDono(){
         return _numeroDono;
     }
 }

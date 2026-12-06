@@ -1,6 +1,6 @@
 public class Vista
 {
-    public void MostrarIntrucaoInvalida()
+    public void MostrarInstrucaoInvalida()
     {
         Console.WriteLine("Instrução inválida.");
     }
@@ -12,5 +12,5 @@ public class Vista
     {
         Console.WriteLine($"{nome} {numeroPartidas} {numeroVitorias} {numeroEmpates} {numeroDerrotas}");
     }
-    
+
 }

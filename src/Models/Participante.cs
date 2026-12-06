@@ -13,4 +13,28 @@ public class Participante
         _numeroColonos=0;
         _ativo = true;
     }
+    public Jogador RetornarJogador()
+    {
+        return _jogador;
+    }
+    public bool EstaAtivo()
+    {
+        return _ativo;
+    }
+     public int RetornarNumeroBase()
+    {
+        return _numeroBase;
+    }
+    public Recursos RetornarRecursos()
+    {
+        return _recursos;
+    }
+    public int RetornarNumeroColonos()
+    {
+        return _numeroColonos;
+    }
+    public void GanharColono()
+{
+    _numeroColonos++;
+}
 }

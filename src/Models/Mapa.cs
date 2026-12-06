@@ -163,7 +163,7 @@ public class Mapa
         // e o numero do dono do modulo == numero do jogador
         // entao pertence ao jogador
         Modulo modulo = _modulos[linha, coluna];
-        if (modulo != null && modulo.RetornarDono() == numerojogador)
+        if (modulo != null && modulo.RetornarnumeroDono() == numerojogador)
         {
             return true;
         }
@@ -175,7 +175,7 @@ public class Mapa
     // se forem espacos na diagonal nao e valido
     //apenas se tiver um auxiiar cima/baixo/esquerda/direita 
     //do espaco que pertença ao jogador
-    public bool ColoniaLigada(int linha, int coluna, int numeroJogador){
+    public bool LigadoAColonia(int linha, int coluna, int numeroJogador){
         //em cima
         if(PertenceAoJogador(linha -1, coluna, numeroJogador)){
             return true;

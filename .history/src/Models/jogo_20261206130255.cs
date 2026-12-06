@@ -1,0 +1,53 @@
+public class Jogo
+{
+    private Mapa _mapa;
+    private List<Participante> _participantes;
+    private int _ronda; // começa em 1
+    private int _vez; // índice do participante da vez (0 = primeiro)
+    private int _construcoesNoTurno; // 0 a 2
+
+    public Jogo(List<Participante> participantes)
+    {
+        _mapa = new Mapa();
+        _participantes = participantes;
+        _ronda = 1;
+        _vez = 0;
+        _construcoesNoTurno = 0;
+    }
+
+    public Mapa RetornarMapa()
+    {
+        return _mapa;
+    }
+
+    public List<Participante> RetornarParticipantes()
+    {
+        return _participantes;
+    }
+    public int RetornarRonda()
+    {
+        return _ronda;
+    }
+    public int RetornarVez()
+    {
+        return _vez;
+    }
+    public int RetornarConstrucoesNoTurno()
+    {
+        return _construcoesNoTurno;
+    }
+
+//A TEMPESTADE OCORRE DE 4 EM 4 RODADAS
+// SE DIVIDIRMOS O NUMERO DE RODADAS POR 4 E O RESTO ==0
+//DESCUBIRMOS QUANDO E RODADA DE TEMPESTADE
+//TRUE SE FOR RODADA DDE TEMPESTADE E FALSE SE NAO
+    public bool EhRondaDeTempestade()
+    {
+        int resto = _ronda % 4;
+        if (resto == 0)
+        {
+            return true;
+        }
+        return false;
+    }
+}

@@ -1,0 +1,326 @@
+public class Controlador
+{
+    Jogador ProcurarJogador(List<Jogador> jogadores, string nome)
+    {
+        foreach (Jogador jogador in jogadores)
+        {
+            if (jogador.RetornarNome() == nome)
+            {
+                return jogador;
+            }
+        }
+        return null;
+    }
+
+    private List<Jogador> Jogadores = new List<Jogador>();
+    private List<Participante> Participantes = new List<Participante>();
+    private Vista vista = new Vista();
+
+    // nao tem um jogo ativo, entao a variavel é null
+    private Jogo _jogo = null;
+
+    public void ProcessarComando(string comando)
+    {
+        string[] comandos = comando.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        //Console.WriteLine("ESTA É A LISTA DE COMANDOS INICIAIS:\n|CRIAR JOGADOR| = 'RJ' + '<NOME_DO_JOADOR>'\n|LISTAR JOGADORES| = 'LJ'\n|INICIAR PARTIDA| = 'IJ' + '<NOME_DO_JOGADOR-1>'+ '<NOME_DO_JOGADOR-2>'+ ...\n\n\n|ATENCAO: O JOGO SO COMECA COM MINIMO 2 JOGADORES E NO MAXIMO 4 JOGADORES|\n");
+        //Console.WriteLine("Digite o comando desejado:");
+
+        switch (comandos[0])
+        {
+            case "RJ":
+                //criar jogador
+                // se o total de espacos for difernte de dois entao exibe erro
+                // porque o comando deve ter apenas o comando e o nome
+                if (comandos.Length != 2)
+                {
+                    vista.MostrarInstrucaoInvalida();
+                }
+                else
+                {
+                    //verificar se o nome ja existe na lista de jogadores
+                    // se existir= entao a variavel é true/ exibe erro/ nao guarda ou add na lista
+                    // se nao existir a variavel permanece false/ adiciona-se um nome jogador a lista
+                    bool existe = false;
+                    foreach (Jogador existeJ in Jogadores)
+                    {
+                        if (existeJ.RetornarNome() == comandos[1])
+                        {
+                            existe = true;
+                        }
+                    }
+                    if (existe)
+                    {
+                        vista.MostrarMensagem("Jogador existente.");
+                    }
+                    else
+                    {
+                        string nome = comandos[1];
+                        Jogadores.Add(new Jogador(nome));
+                        vista.MostrarMensagem("Jogador registado com sucesso.");
+                    }
+                }
+                break;
+            case "LJ":
+                //listar jogadores
+                if (comandos.Length != 1)
+                {
+                    vista.MostrarInstrucaoInvalida();
+                }
+                else
+                {
+                    if (Jogadores.Count == 0)
+                    {
+                        vista.MostrarMensagem("Sem jogadores registados.");
+                    }
+                    else
+                    {
+                        //retornar
+                        //Nome n_partidas n_vitorias n_empates n_derrotas
+                        // ordenar de acordo ao numero de vitorias primeiro
+                        // depois qunato ao caractre
+                        //sempre do maior para o menor
+                        List<Jogador> JogadoresOrdenados = new List<Jogador>(Jogadores);
+                        JogadoresOrdenados.Sort(
+                            (j1, j2) =>
+                            {
+                                int vitorias_j1 = j1.RetornarHistorico().RetornarNumeroVitorias();
+                                int vitorias_j2 = j2.RetornarHistorico().RetornarNumeroVitorias();
+
+                                if (vitorias_j1 > vitorias_j2)
+                                    return -1;
+
+                                if (vitorias_j1 < vitorias_j2)
+                                    return 1;
+
+                                return j1.RetornarNome().CompareTo(j2.RetornarNome());
+                            }
+                        );
+                        for (int i = 0; i < JogadoresOrdenados.Count; i++)
+                        {
+                            vista.MostrarJogador(
+                                JogadoresOrdenados[i].RetornarNome(),
+                                JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroPartidas(),
+                                JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroVitorias(),
+                                JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroEmpates(),
+                                JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroDerrotas()
+                            );
+                        }
+                    }
+                }
+                break;
+            case "IJ":
+                //iniciar partida
+                // VERIFIICA NUMERO DE JOGADORES SUFICIENTES
+                if (comandos.Length < 3 || comandos.Length > 5)
+                {
+                    vista.MostrarInstrucaoInvalida();
+                }
+                else if (_jogo != null)
+                {
+                    vista.MostrarMensagem("Existe um jogo em curso.");
+                }
+                else
+                {
+                    // VERIFICA SE TODOS OS NOMES EXISTEM
+                    // envio como parametro um nome e a lista de jogadores
+                    // ele procura o nome na lista
+                    // - se encontrar retorna o nome
+                    // - senao retorna um texto vazio e se for vazio  a variavel é false
+                    bool existem = true;
+                    for (int i = 1; i < comandos.Length; i++)
+                    {
+                        if (ProcurarJogador(Jogadores, comandos[i]) == null)
+                        {
+                            existem = false;
+                        }
+                    }
+
+                    //VERIFICAR SE NAO ESTAO REPETITDOS
+                    // COMPARA O PRIMEIRO NOME COM OS PROXIMOS E SUCESSIVAMENTE
+                    bool repetidos = false;
+                    for (int i = 1; i < comandos.Length; i++)
+                    {
+                        for (int j = i + 1; j < comandos.Length; j++)
+                        {
+                            if (comandos[i] == comandos[j])
+                            {
+                                repetidos = true;
+                            }
+                        }
+                    }
+
+                    if (!existem)
+                    { // se nao exitem
+                        // nao esquecer que o if considera sempre o bool como true
+                        // se for falso( que nao existem)
+                        vista.MostrarMensagem("Jogador inexistente.");
+                    }
+                    else if (repetidos)
+                    { // nao esquecer que o if considera sempre o bool como true
+                        //como eles sao repetidos entao
+                        vista.MostrarMensagem("Jogador repetido.");
+                    }
+                    else
+                    {
+                        // se eles existirem e nao forem repetidos podemos criar
+                        // limmpo a lista de participantes e crio a nova com os jogadores
+                        Participantes.Clear();
+                        for (int i = 1; i < comandos.Length; i++)
+                        {
+                            Jogador InfoJogador = ProcurarJogador(Jogadores, comandos[i]);
+                            Participantes.Add(new Participante(InfoJogador, i));
+                        }
+                        // comecar jogo
+                        _jogo = new Jogo(Participantes);
+                        vista.MostrarMensagem("Jogo iniciado com sucesso.");
+                    }
+                }
+                break;
+            case "CM":
+                //comando de movimento
+                ConstruirModulo(comandos);
+                break;
+            default:
+                vista.MostrarInstrucaoInvalida();
+                break;
+        }
+    }
+
+    private void RegistarJogador(string[] comandos) { }
+
+    private void ListarJogadoores(string[] comandos) { }
+
+    private void IniciarPartida(string[] comandos) { }
+
+    //CM
+    private void ConstruirModulo(string[] comandos)
+    {
+        if (comandos.Length != 4)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        if (participante != _jogo.RetornarParticipanteDaVez())
+        {
+            vista.MostrarMensagem("Não é a vez do jogador.");
+            return;
+        }
+        string tipo = comandos[2];
+        string coordenada = comandos[3];
+        Mapa mapa = _jogo.RetornarMapa();
+        if (tipo != "S" && tipo != "X" && tipo != "H")
+        {
+            vista.MostrarMensagem("Tipo de módulo inexistente.");
+            return;
+        }
+        if (mapa.CoordenadaValida(coordenada) == false)
+        {
+            vista.MostrarMensagem("Coordenada inválida.");
+            return;
+        }
+        int linha = mapa.RetornarLinha(coordenada);
+        int coluna = mapa.RetornarColuna(coordenada);
+        int numeroBase = participante.RetornarNumeroBase();
+
+        // erro 6 - so pode construir 2 vezes por turno
+        if (_jogo.RetornarConstrucoesNoTurno() >= 2)
+        {
+            vista.MostrarMensagem("Limite de construções do turno atingido.");
+            return;
+        }
+        //erro 7 - espaco ocupado
+        // retruna true se o esppaco estiver ocupado
+        // o if o reconhece quando a intrucao e verdadeira
+        if (mapa.VerificarEspacoOcupado(linha, coluna, _jogo.RetornarParticipantes().Count))
+        {
+            vista.MostrarMensagem("Espaço ocupado.");
+            return;
+        }
+        // erro 8 - terreno invalido
+        char terreno = mapa.RetornarTerreno(linha, coluna);
+        bool terrenoValido = false;
+        // se for um painel solar ou habitat
+        // e o terreno for planicie entao o terreno e valido
+        if ((tipo == "S" || tipo == "H") && terreno == 'P')
+        {
+            terrenoValido = true;
+        }
+        //se for um extrator
+        //e o terreno for gelo ou minerio e valido
+        if (tipo == "X" && (terreno == 'G' || terreno == 'M'))
+        {
+            terrenoValido = true;
+        }
+        if (terrenoValido == false)
+        {
+            vista.MostrarMensagem("Terreno incompatível.");
+            return;
+        }
+
+        // erro 9 - se nao estiver nos campos validos
+        if (mapa.LigadoAColonia(linha, coluna, numeroBase) == false)
+        {
+            vista.MostrarMensagem("Espaço não ligado à colónia.");
+            return;
+        }
+
+        int custoEnergia = 0;
+        int custoMetal = 0;
+        if (tipo == "S")
+        {
+            custoMetal = 2;
+        }
+        else if (tipo == "X")
+        {
+            custoEnergia = 1;
+            custoMetal = 2;
+        }
+        else
+        {
+            custoEnergia = 1;
+            custoMetal = 3;
+        }
+        Recursos recursos = participante.RetornarRecursos();
+        if (recursos.TemSuficiente(custoEnergia, 0, custoMetal) == false)
+        {
+            vista.MostrarMensagem("Recursos insuficientes.");
+            return;
+        }
+        recursos.Gastar(custoEnergia, 0, custoMetal);
+        mapa.ColocarModulo(linha, coluna, new Modulo(tipo[0], numeroBase));
+        _jogo.RegistarConstrucao();
+        vista.MostrarMensagem("Módulo construído.");
+    }
+
+    //TR
+    private void TrocarRecursos(string[] comandos)
+    {
+        if (comandos.Length != 4)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+         if (participante == null)
+    {
+        vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+        return;
+    }
+    }
+}

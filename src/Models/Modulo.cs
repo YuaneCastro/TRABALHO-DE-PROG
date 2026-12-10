@@ -9,7 +9,7 @@ public class Modulo{
     public char RetornarTipo(){
         return _tipo;
     }
-    public int RetornarnumeroDono(){
+    public int RetornarNumeroDono(){
         return _numeroDono;
     }
 }

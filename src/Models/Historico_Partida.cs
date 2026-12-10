@@ -39,4 +39,5 @@ public class HistoricoPartida
         _numeroPartidas++;
         _numeroEmpates++;
     }
+    
 }

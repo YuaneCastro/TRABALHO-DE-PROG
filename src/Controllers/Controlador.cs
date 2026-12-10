@@ -539,7 +539,7 @@ public class Controlador
         vista.MostrarMensagem(producao + "Novo turno do jogador " + proximo + ".");
     }
 
-    //DJ---VER
+    //DJ
     private void DetalhesJogo(string[] comandos)
     {
         if (comandos.Length != 1)
@@ -628,7 +628,7 @@ public class Controlador
         }
     }
 
-    //DM---VER
+    //DM
     private void DemolirModulo(string[] comandos)
     {
         if (comandos.Length != 3)
@@ -642,7 +642,7 @@ public class Controlador
             return;
         }
         Participante participante = _jogo.ProcurarParticipante(comandos[1]);
-        if (participante == null || participante.EstaAtivo()==false)
+        if (participante == null)
         {
             vista.MostrarMensagem("Jogador não participa no jogo em curso.");
             return;
@@ -743,7 +743,7 @@ public class Controlador
                 }
                 nomes = nomes + vencedores[i].RetornarJogador().RetornarNome();
             }
-            vista.MostrarMensagem("Jogo terminado. Empate entre: " + nomes + ".");
+            vista.MostrarMensagem("Jogo terminado. Empate: " + nomes + ".");
         }
         FinalizarJogo(vencedores);
     }

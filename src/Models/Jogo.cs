@@ -102,4 +102,17 @@ public class Jogo
         } while (_participantes[proximo].EstaAtivo() == false);
         _vez = proximo;
     }
+    public int RetornarNumeroJogadoresAtivos()
+{
+    int total = 0;
+    foreach (Participante p in _participantes)
+    {
+        if (p.EstaAtivo())
+        {
+            total++;
+        }
+    }
+    return total;
+}
+    
 }

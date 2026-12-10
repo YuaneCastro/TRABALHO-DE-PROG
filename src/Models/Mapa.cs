@@ -13,22 +13,27 @@ public class Mapa
         { 'P', 'G', 'P', 'M', 'M', 'P', 'G', 'P' },
     };
     private Modulo[,] _modulos = new Modulo[8, 8];
+
     public char RetornarTerreno(int linha, int coluna)
     {
         return _terreno[linha, coluna];
     }
+
     public Modulo RetornarModulo(int linha, int coluna)
     {
         return _modulos[linha, coluna];
     }
+
     public void ColocarModulo(int linha, int coluna, Modulo modulo)
     {
         _modulos[linha, coluna] = modulo;
     }
+
     public void RemoverModulo(int linha, int coluna)
     {
         _modulos[linha, coluna] = null;
     }
+
     public bool CoordenadaValida(string coordenada)
     {
         if (coordenada.Length != 2)
@@ -75,6 +80,7 @@ public class Mapa
                 return -1;
         }
     }
+
     public int RetornarColuna(string coordenada)
     {
         switch (coordenada[0])
@@ -100,7 +106,6 @@ public class Mapa
         }
     }
 
-
     public int RetornarNumeroBase(int linha, int coluna)
     {
         //Devolve 1 a 4 se for posição de Base, senao 0.
@@ -123,7 +128,6 @@ public class Mapa
         return 0;
     }
 
-
     public bool VerificarEspacoOcupado(int linha, int coluna, int numeroJogadores)
     {
         Modulo modulo = _modulos[linha, coluna];
@@ -145,6 +149,7 @@ public class Mapa
         // nao esta a ser ocupado
         return false;
     }
+
     public bool PertenceAoJogador(int linha, int coluna, int numerojogador)
     {
         // verificar se esta fora do mapa
@@ -163,35 +168,126 @@ public class Mapa
         // e o numero do dono do modulo == numero do jogador
         // entao pertence ao jogador
         Modulo modulo = _modulos[linha, coluna];
-        if (modulo != null && modulo.RetornarnumeroDono() == numerojogador)
+        if (modulo != null && modulo.RetornarNumeroDono() == numerojogador)
         {
             return true;
         }
         // nao pertence ao jogador
         return false;
     }
-    
+
     // ela serve para verificar se o espaco celecionado e valido
     // se forem espacos na diagonal nao e valido
-    //apenas se tiver um auxiiar cima/baixo/esquerda/direita 
+    //apenas se tiver um auxiiar cima/baixo/esquerda/direita
     //do espaco que pertença ao jogador
-    public bool LigadoAColonia(int linha, int coluna, int numeroJogador){
+    public bool LigadoAColonia(int linha, int coluna, int numeroJogador)
+    {
         //em cima
-        if(PertenceAoJogador(linha -1, coluna, numeroJogador)){
+        if (PertenceAoJogador(linha - 1, coluna, numeroJogador))
+        {
             return true;
         }
         //em baixo
-        if(PertenceAoJogador(linha +1, coluna, numeroJogador)){
+        if (PertenceAoJogador(linha + 1, coluna, numeroJogador))
+        {
             return true;
         }
         //a esquerda
-        if(PertenceAoJogador(linha, coluna -1, numeroJogador)){
+        if (PertenceAoJogador(linha, coluna - 1, numeroJogador))
+        {
             return true;
         }
         //a direita
-        if(PertenceAoJogador(linha, coluna +1, numeroJogador)){
+        if (PertenceAoJogador(linha, coluna + 1, numeroJogador))
+        {
             return true;
         }
         return false;
+    }
+
+    // Quantos módulos do jogador estão ligados à Base
+    public int ContarModulosLigados(int numeroJogador)
+    {
+        //identifica quais posicoes possuem uma ligacao cima baixo esquerda direta
+        bool[,] ligado = new bool[8, 8];
+
+        //encontrar a base de acordo a linha e coluna
+        // e sera o ponto de partida
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                if (RetornarNumeroBase(i, j) == numeroJogador)
+                {
+                    ligado[i, j] = true;
+                }
+            }
+        }
+
+        //a variavel vai sevir para identifcar
+        int total = 0;
+        bool houveMudanca = true;
+        while (houveMudanca)
+        {
+            houveMudanca = false;
+
+            for (int i = 0; i < 8; i++)
+            {
+                for (int j = 0; j < 8; j++)
+                {
+                    Modulo m = _modulos[i, j];
+                    // se o modulo nao estiver vazio
+                    // e o numero do dono for igual ao numero do jogador
+                    // e se nao estiver ligado
+                    // entao ligar modulo
+                    if (
+                        m != null
+                        && m.RetornarNumeroDono() == numeroJogador
+                        && ligado[i, j] == false
+                    )
+                    {
+                        if (
+                            PosicaoLigada(ligado, i - 1, j)
+                            || PosicaoLigada(ligado, i + 1, j)
+                            || PosicaoLigada(ligado, i, j - 1)
+                            || PosicaoLigada(ligado, i, j + 1)
+                        )
+                        {
+                            ligado[i, j] = true;
+                            houveMudanca = true;
+                            total++;
+                        }
+                    }
+                }
+            }
+        }
+        return total;
+    }
+    public int ContarModulos(int numeroJogador)
+{
+    int total = 0;
+    for (int i = 0; i < 8; i++)
+    {
+        for (int j = 0; j < 8; j++)
+        {
+            Modulo m = _modulos[i, j];
+            if (m != null && m.RetornarNumeroDono() == numeroJogador)
+            {
+                total++;
+            }
+        }
+    }
+    return total;
+}
+    //funcao auxiliar
+    //verifica se  a posicao esta no mapa
+    //e esta ligada a base
+    private bool PosicaoLigada(bool[,] ligado, int linha, int coluna)
+    {
+        if (linha < 0 || linha > 7 || coluna < 0 || coluna > 7)
+        {
+            return false;
+        }
+        return ligado[linha, coluna];
     }
 }

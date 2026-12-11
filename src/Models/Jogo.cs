@@ -45,10 +45,6 @@ public class Jogo
         return _participantes[_vez];
     }
 
-    //A TEMPESTADE OCORRE DE 4 EM 4 RODADAS
-    // SE DIVIDIRMOS O NUMERO DE RODADAS POR 4 E O RESTO ==0
-    //DESCUBIRMOS QUANDO E RODADA DE TEMPESTADE
-    //TRUE SE FOR RODADA DDE TEMPESTADE E FALSE SE NAO
     public bool RondaDeTempestade()
     {
         int resto = _ronda % 4;
@@ -63,8 +59,6 @@ public class Jogo
     {
         foreach (Participante p in _participantes)
         {
-            // O IF Ja considera o estado ativo do participante
-            // e verificamos se o nome corresponde ao nome do jogador do participante
             if (p.EstaAtivo() && p.RetornarJogador().RetornarNome() == nome)
             {
                 return p;
@@ -94,25 +88,21 @@ public class Jogo
             {
                 proximo = 0;
                 _ronda++;
-                // a rodada passa do ultimo jogador ativo para o primeiro jogador
             }
-            // se o jogador da vez estiver inativo, ele nao podera jogar
-            // entao o jogo passa para o proximo jogador
-            // precisamos executar ao menos uma vez para passar para o proximo jogador
         } while (_participantes[proximo].EstaAtivo() == false);
         _vez = proximo;
     }
+
     public int RetornarNumeroJogadoresAtivos()
-{
-    int total = 0;
-    foreach (Participante p in _participantes)
     {
-        if (p.EstaAtivo())
+        int total = 0;
+        foreach (Participante p in _participantes)
         {
-            total++;
+            if (p.EstaAtivo())
+            {
+                total++;
+            }
         }
+        return total;
     }
-    return total;
-}
-    
 }

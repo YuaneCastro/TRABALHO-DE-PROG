@@ -458,6 +458,7 @@ public class Controlador
             vista.MostrarMensagem(producao + "Jogo terminado. Vencedor: " + nome + ".");
             List<Participante> vencedores = new List<Participante>();
             vencedores.Add(participante);
+            FinalizarJogo(vencedores);
             return;
         }
         _jogo.ReiniciarConstrucoes();

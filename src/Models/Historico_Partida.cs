@@ -5,7 +5,6 @@ public class HistoricoPartida
     private int _numeroDerrotas;
     private int _numeroEmpates;
     
-    //OBTER OS DADOS
     public int RetornarNumeroPartidas()
     {
         return _numeroPartidas;
@@ -23,7 +22,6 @@ public class HistoricoPartida
         return _numeroDerrotas;
     }
     
-    //ALTERAR OS DADOS
     public void RegistrarVitoria()
     {
         _numeroPartidas++;
@@ -39,5 +37,4 @@ public class HistoricoPartida
         _numeroPartidas++;
         _numeroEmpates++;
     }
-    
 }

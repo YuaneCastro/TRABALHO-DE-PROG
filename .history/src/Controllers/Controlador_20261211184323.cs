@@ -1,0 +1,739 @@
+public class Controlador
+{
+    Jogador ProcurarJogador(List<Jogador> jogadores, string nome)
+    {
+        foreach (Jogador jogador in jogadores)
+        {
+            if (jogador.RetornarNome() == nome)
+            {
+                return jogador;
+            }
+        }
+        return null;
+    }
+    private List<Jogador> Jogadores = new List<Jogador>();
+    private List<Participante> Participantes = new List<Participante>();
+    private Vista vista = new Vista();
+    private Jogo _jogo = null;
+
+    public void ProcessarComando(string comando)
+    {
+        string[] comandos = comando.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        switch (comandos[0])
+        {
+            case "RJ":
+                RegistarJogador(comandos);
+                break;
+            case "LJ":
+                ListarJogadores(comandos);
+                break;
+            case "IJ":
+                IniciarPartida(comandos);
+                break;
+            case "CM":
+                ConstruirModulo(comandos);
+                break;
+            case "TR":
+                TrocarRecursos(comandos);
+                break;
+            case "TT":
+                TerminarTurno(comandos);
+                break;
+            case "DM":
+                DemolirModulo(comandos);
+                break;
+            case "DJ":
+                DetalhesJogo(comandos);
+                break;
+            case "DS":
+                Desistir(comandos);
+                break;
+            case "TJ":
+                TerminarJogo(comandos);
+                break;
+            default:
+                vista.MostrarInstrucaoInvalida();
+                break;
+        }
+    }
+    private void RegistarJogador(string[] comandos)
+    {
+        if (comandos.Length != 2)
+        {
+            vista.MostrarInstrucaoInvalida();
+        }
+        else
+        {
+            bool existe = false;
+            foreach (Jogador existeJ in Jogadores)
+            {
+                if (existeJ.RetornarNome() == comandos[1])
+                {
+                    existe = true;
+                }
+            }
+            if (existe)
+            {
+                vista.MostrarMensagem("Jogador existente.");
+            }
+            else
+            {
+                string nome = comandos[1];
+                Jogadores.Add(new Jogador(nome));
+                vista.MostrarMensagem("Jogador registado com sucesso.");
+            }
+        }
+    }
+    private void ListarJogadores(string[] comandos)
+    {
+        if (comandos.Length != 1)
+        {
+            vista.MostrarInstrucaoInvalida();
+        }
+        else
+        {
+            if (Jogadores.Count == 0)
+            {
+                vista.MostrarMensagem("Sem jogadores registados.");
+            }
+            else
+            {
+                List<Jogador> JogadoresOrdenados = new List<Jogador>(Jogadores);
+                JogadoresOrdenados.Sort(
+                    (j1, j2) =>
+                    {
+                        int vitorias_j1 = j1.RetornarHistorico().RetornarNumeroVitorias();
+                        int vitorias_j2 = j2.RetornarHistorico().RetornarNumeroVitorias();
+
+                        if (vitorias_j1 > vitorias_j2)
+                            return -1;
+
+                        if (vitorias_j1 < vitorias_j2)
+                            return 1;
+
+                        return j1.RetornarNome().CompareTo(j2.RetornarNome());
+                    }
+                );
+                for (int i = 0; i < JogadoresOrdenados.Count; i++)
+                {
+                    vista.MostrarJogador(
+                        JogadoresOrdenados[i].RetornarNome(),
+                        JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroPartidas(),
+                        JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroVitorias(),
+                        JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroEmpates(),
+                        JogadoresOrdenados[i].RetornarHistorico().RetornarNumeroDerrotas()
+                    );
+                }
+            }
+        }
+    }
+    private void IniciarPartida(string[] comandos)
+    {
+        if (comandos.Length < 3 || comandos.Length > 5)
+        {
+            vista.MostrarInstrucaoInvalida();
+        }
+        else if (_jogo != null)
+        {
+            vista.MostrarMensagem("Existe um jogo em curso.");
+        }
+        else
+        {
+            bool existem = true;
+            for (int i = 1; i < comandos.Length; i++)
+            {
+                if (ProcurarJogador(Jogadores, comandos[i]) == null)
+                {
+                    existem = false;
+                }
+            }
+            bool repetidos = false;
+            for (int i = 1; i < comandos.Length; i++)
+            {
+                for (int j = i + 1; j < comandos.Length; j++)
+                {
+                    if (comandos[i] == comandos[j])
+                    {
+                        repetidos = true;
+                    }
+                }
+            }
+            if (!existem)
+            {
+                vista.MostrarMensagem("Jogador inexistente.");
+            }
+            else if (repetidos)
+            {
+                vista.MostrarMensagem("Jogador repetido.");
+            }
+            else
+            {
+                Participantes.Clear();
+                for (int i = 1; i < comandos.Length; i++)
+                {
+                    Jogador InfoJogador = ProcurarJogador(Jogadores, comandos[i]);
+                    Participantes.Add(new Participante(InfoJogador, i));
+                }
+                _jogo = new Jogo(Participantes);
+                vista.MostrarMensagem("Jogo iniciado com sucesso.");
+            }
+        }
+    }
+
+    //CM
+    private void ConstruirModulo(string[] comandos)
+    {
+        if (comandos.Length != 4)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        if (participante != _jogo.RetornarParticipanteDaVez())
+        {
+            vista.MostrarMensagem("Não é a vez do jogador.");
+            return;
+        }
+        string tipo = comandos[2];
+        string coordenada = comandos[3];
+        Mapa mapa = _jogo.RetornarMapa();
+        if (tipo != "S" && tipo != "X" && tipo != "H")
+        {
+            vista.MostrarMensagem("Tipo de módulo inexistente.");
+            return;
+        }
+        if (mapa.CoordenadaValida(coordenada) == false)
+        {
+            vista.MostrarMensagem("Coordenada inválida.");
+            return;
+        }
+        int linha = mapa.RetornarLinha(coordenada);
+        int coluna = mapa.RetornarColuna(coordenada);
+        int numeroBase = participante.RetornarNumeroBase();
+        if (_jogo.RetornarConstrucoesNoTurno() >= 2)
+        {
+            vista.MostrarMensagem("Limite de construções do turno atingido.");
+            return;
+        }
+        int numeroBaseEspaco = mapa.RetornarNumeroBase(linha, coluna);
+        bool baseOcupada = mapa.RetornarNumeroBase(linha, coluna) != 0 && numeroBaseEspaco <= _jogo.RetornarParticipantes().Count && _jogo.RetornarParticipantes()[numeroBaseEspaco - 1].EstaAtivo();
+        if (mapa.RetornarModulo(linha, coluna) != null || baseOcupada)
+        {
+            vista.MostrarMensagem("Espaço ocupado.");
+            return;
+        }
+        char terreno = mapa.RetornarTerreno(linha, coluna);
+        bool terrenoValido = false;
+        if ((tipo == "S" || tipo == "H") && terreno == 'P')
+        {
+            terrenoValido = true;
+        }
+        //se for um extrator
+        //e o terreno for gelo ou minerio e valido
+        if (tipo == "X" && (terreno == 'G' || terreno == 'M'))
+        {
+            terrenoValido = true;
+        }
+        if (terrenoValido == false)
+        {
+            vista.MostrarMensagem("Terreno incompatível.");
+            return;
+        }
+
+        // erro 9 - se nao estiver nos campos validos
+        if (mapa.LigadoAColonia(linha, coluna, numeroBase) == false)
+        {
+            vista.MostrarMensagem("Espaço não ligado à colónia.");
+            return;
+        }
+
+        int custoEnergia = 0;
+        int custoMetal = 0;
+        if (tipo == "S")
+        {
+            custoMetal = 2;
+        }
+        else if (tipo == "X")
+        {
+            custoEnergia = 1;
+            custoMetal = 2;
+        }
+        else
+        {
+            custoEnergia = 1;
+            custoMetal = 3;
+        }
+        Recursos recursos = participante.RetornarRecursos();
+        if (recursos.TemSuficiente(custoEnergia, 0, custoMetal) == false)
+        {
+            vista.MostrarMensagem("Recursos insuficientes.");
+            return;
+        }
+        recursos.Gastar(custoEnergia, 0, custoMetal);
+        mapa.ColocarModulo(linha, coluna, new Modulo(tipo[0], numeroBase));
+        _jogo.RegistarConstrucao();
+        vista.MostrarMensagem("Módulo construído.");
+    }
+    private void TrocarRecursos(string[] comandos)
+    {
+        if (comandos.Length != 4)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        if (participante != _jogo.RetornarParticipanteDaVez())
+        {
+            vista.MostrarMensagem("Não é a vez do jogador.");
+            return;
+        }
+        string entregue = comandos[2];
+        string recebido = comandos[3];
+        if (
+            (entregue != "E" && entregue != "A" && entregue != "M")
+            || (recebido != "E" && recebido != "A" && recebido != "M")
+        )
+        {
+            vista.MostrarMensagem("Recurso inexistente.");
+            return;
+        }
+        if (entregue == recebido)
+        {
+            vista.MostrarMensagem("Os recursos têm de ser diferentes.");
+            return;
+        }
+        Recursos recursos = participante.RetornarRecursos();
+        int energia = 0,
+            agua = 0,
+            metal = 0;
+        if (entregue == "E")
+        {
+            energia = 3;
+        }
+        if (entregue == "A")
+        {
+            agua = 3;
+        }
+        if (entregue == "M")
+        {
+            metal = 3;
+        }
+        if (recursos.TemSuficiente(energia, agua, metal) == false)
+        {
+            vista.MostrarMensagem("Recursos insuficientes.");
+            return;
+        }
+        recursos.Gastar(energia, agua, metal);
+        if (recebido == "E")
+        {
+            recursos.Adicionar(1, 0, 0);
+        }
+        if (recebido == "A")
+        {
+            recursos.Adicionar(0, 1, 0);
+        }
+        if (recebido == "M")
+        {
+            recursos.Adicionar(0, 0, 1);
+        }
+        vista.MostrarMensagem("Troca efetuada.");
+    }
+
+    //TT
+    private void TerminarTurno(string[] comandos)
+    {
+        if (comandos.Length != 2)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        if (participante != _jogo.RetornarParticipanteDaVez())
+        {
+            vista.MostrarMensagem("Não é a vez do jogador.");
+            return;
+        }
+        Mapa mapa = _jogo.RetornarMapa();
+        Recursos recursos = participante.RetornarRecursos();
+        int numeroBase = participante.RetornarNumeroBase();
+
+        int energia = 1,
+            agua = 1,
+            metal = 1,
+            habitatsTotal = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                Modulo modulo = mapa.RetornarModulo(i, j);
+                if (modulo != null && modulo.RetornarNumeroDono() == numeroBase)
+                {
+                    char tipo = modulo.RetornarTipo();
+                    if (tipo == 'S')
+                    {
+                        if (_jogo.RondaDeTempestade())
+                        {
+                            energia = energia + 1;
+                        }
+                        else
+                        {
+                            energia = energia + 2;
+                        }
+                    }
+                    else if (tipo == 'X')
+                    {
+                        if (mapa.RetornarTerreno(i, j) == 'G')
+                        {
+                            agua = agua + 2;
+                        }
+                        else
+                        {
+                            metal = metal + 2;
+                        }
+                    }
+                    else if (tipo == 'H')
+                    {
+                        habitatsTotal++;
+                    }
+                }
+            }
+        }
+        recursos.Adicionar(energia, agua, metal);
+        int habitatsAtivos = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                Modulo modulo = mapa.RetornarModulo(i, j);
+                if (
+                    modulo != null && modulo.RetornarNumeroDono() == numeroBase && modulo.RetornarTipo() == 'H'
+                )
+                {
+                    if (recursos.TemSuficiente(1, 1, 0))
+                    {
+                        recursos.Gastar(1, 1, 0);
+                        participante.GanharColono();
+                        habitatsAtivos++;
+                    }
+                }
+            }
+        }
+        string producao =
+            "Turno terminado. Produção: E+"
+            + energia
+            + " A+"
+            + agua
+            + " M+"
+            + metal
+            + ". Habitats ativos: "
+            + habitatsAtivos
+            + " de "
+            + habitatsTotal
+            + ". ";
+        if (participante.RetornarNumeroColonos() >= 15)
+        {
+            string nome = participante.RetornarJogador().RetornarNome();
+            vista.MostrarMensagem(producao + "Jogo terminado. Vencedor: " + nome + ".");
+            List<Participante> vencedores = new List<Participante>();
+            vencedores.Add(participante);
+            return;
+        }
+        _jogo.ReiniciarConstrucoes();
+        _jogo.AvancarVez();
+        string proximo = _jogo.RetornarParticipanteDaVez().RetornarJogador().RetornarNome();
+        vista.MostrarMensagem(producao + "Novo turno do jogador " + proximo + ".");
+    }
+    private void DetalhesJogo(string[] comandos)
+    {
+        if (comandos.Length != 1)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Mapa mapa = _jogo.RetornarMapa();
+        List<Participante> participantes = _jogo.RetornarParticipantes();
+        for (int i = 0; i < 8; i++)
+        {
+            string texto = "" + (i + 1);
+            for (int j = 0; j < 8; j++)
+            {
+                string espaco;
+                Modulo modulo = mapa.RetornarModulo(i, j);
+                int numeroBase = mapa.RetornarNumeroBase(i, j);
+                if (modulo != null)
+                {
+                    espaco = modulo.RetornarTipo().ToString() + modulo.RetornarNumeroDono();
+                }
+                else if (
+                    numeroBase != 0
+                    && numeroBase <= participantes.Count
+                    && participantes[numeroBase - 1].EstaAtivo()
+                )
+                {
+                    espaco = "B" + numeroBase;
+                }
+                else
+                {
+                    char terreno = mapa.RetornarTerreno(i, j);
+                    if (terreno == 'G')
+                    {
+                        espaco = "~~";
+                    }
+                    else if (terreno == 'M')
+                    {
+                        espaco = "^^";
+                    }
+                    else if (terreno == 'C')
+                    {
+                        espaco = "##";
+                    }
+                    else
+                    {
+                        espaco = "--";
+                    }
+                }
+                texto = texto + " " + espaco;
+            }
+            vista.MostrarMensagem(texto);
+        }
+        string cabecalho = "Ronda " + _jogo.RetornarRonda();
+        if (_jogo.RondaDeTempestade())
+        {
+            cabecalho = cabecalho + " (tempestade)";
+        }
+        string nomeVez = _jogo.RetornarParticipanteDaVez().RetornarJogador().RetornarNome();
+        vista.MostrarMensagem(cabecalho + " - Vez: " + nomeVez);
+        foreach (Participante p in participantes)
+        {
+            if (p.EstaAtivo())
+            {
+                Recursos r = p.RetornarRecursos();
+                vista.MostrarMensagem(
+                    $"J{p.RetornarNumeroBase()} {p.RetornarJogador().RetornarNome()} - E:{r.RetornarEnergia()} A:{r.RetornarAgua()} M:{r.RetornarMetal()} - Colonos: {p.RetornarNumeroColonos()}"
+                );
+            }
+        }
+    }
+
+    //DM
+    private void DemolirModulo(string[] comandos)
+    {
+        if (comandos.Length != 3)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        if (participante != _jogo.RetornarParticipanteDaVez())
+        {
+            vista.MostrarMensagem("Não é a vez do jogador.");
+            return;
+        }
+        Mapa mapa = _jogo.RetornarMapa();
+        string coordenada = comandos[2];
+        if (mapa.CoordenadaValida(coordenada) == false)
+        {
+            vista.MostrarMensagem("Coordenada inválida.");
+            return;
+        }
+        int linha = mapa.RetornarLinha(coordenada);
+        int coluna = mapa.RetornarColuna(coordenada);
+        int numeroBase = participante.RetornarNumeroBase();
+
+        Modulo modulo = mapa.RetornarModulo(linha, coluna);
+        // se for vazio
+        // ou nao pertence ao jogador
+        if (modulo == null || modulo.RetornarNumeroDono() != numeroBase)
+        {
+            vista.MostrarMensagem("Não existe módulo do jogador nesse espaço.");
+            return;
+        }
+        // remover e verificar se ficam módulos isolados
+        mapa.RemoverModulo(linha, coluna);
+        // se a quantidade de modulos ligados
+        //for diferente do total de modulos do jogador
+        // entao tem algo errado
+        if (mapa.ContarModulosLigados(numeroBase) != mapa.ContarModulos(numeroBase))
+        {
+            mapa.ColocarModulo(linha, coluna, modulo); // repor modulo
+            vista.MostrarMensagem("A demolição deixaria módulos isolados.");
+            return;
+        }
+        // devolve o metal ao partecipante
+        participante.RetornarRecursos().Adicionar(0, 0, 1);
+        vista.MostrarMensagem("Módulo demolido.");
+    }
+    private void Desistir(string[] comandos)
+    {
+        if (comandos.Length != 2)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        bool eraAVez = (participante == _jogo.RetornarParticipanteDaVez());
+        Mapa mapa = _jogo.RetornarMapa();
+        int numeroBase = participante.RetornarNumeroBase();
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                Modulo m = mapa.RetornarModulo(i, j);
+                if (m != null && m.RetornarNumeroDono() == numeroBase)
+                {
+                    mapa.RemoverModulo(i, j);
+                }
+            }
+        }
+        participante.Desistir();
+        if (eraAVez)
+        {
+            _jogo.ReiniciarConstrucoes();
+            _jogo.AvancarVez();
+        }
+        if (_jogo.RetornarNumeroJogadoresAtivos() == 1)
+        {
+            Participante restante = null;
+            foreach (Participante p in _jogo.RetornarParticipantes())
+            {
+                if (p.EstaAtivo())
+                {
+                    restante = p;
+                }
+            }
+            vista.MostrarMensagem("Jogador desistiu. Jogo terminado. Vencedor: " + restante.RetornarJogador().RetornarNome() + ".");
+            List<Participante> vencedores = new List<Participante>();
+            vencedores.Add(restante);
+            FinalizarJogo(vencedores);
+            return;
+        }
+        vista.MostrarMensagem("Jogador desistiu.");
+    }
+    private void TerminarJogo(string[] comandos)
+    {
+        if (comandos.Length != 1)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        int maximo = -1;
+        foreach (Participante p in _jogo.RetornarParticipantes())
+        {
+            if (p.EstaAtivo() && p.RetornarNumeroColonos() > maximo)
+            {
+                maximo = p.RetornarNumeroColonos();
+            }
+        }
+        List<Participante> vencedores = new List<Participante>();
+        foreach (Participante p in _jogo.RetornarParticipantes())
+        {
+            if (p.EstaAtivo() && p.RetornarNumeroColonos() == maximo)
+            {
+                vencedores.Add(p);
+            }
+        }
+        if (vencedores.Count == 1)
+        {
+            vista.MostrarMensagem(
+                "Jogo terminado. Vencedor: " + vencedores[0].RetornarJogador().RetornarNome() + "."
+            );
+        }
+        else
+        {
+            string nomes = "";
+            for (int i = 0; i < vencedores.Count; i++)
+            {
+                if (i > 0)
+                {
+                    nomes = nomes + ", ";
+                }
+                nomes = nomes + vencedores[i].RetornarJogador().RetornarNome();
+            }
+            vista.MostrarMensagem("Jogo terminado. Empate: " + nomes + ".");
+        }
+        FinalizarJogo(vencedores);
+    }
+
+    // auxiliar
+    private void FinalizarJogo(List<Participante> vencedores)
+    {
+        foreach (Participante p in _jogo.RetornarParticipantes())
+        {
+            HistoricoPartida h = p.RetornarJogador().RetornarHistorico();
+            bool ganhou = vencedores.Contains(p);
+            if (ganhou && vencedores.Count == 1)
+            {
+                h.RegistrarVitoria();
+            }
+            else if (ganhou)
+            {
+                h.RegistrarEmpate();
+            }
+            else
+            {
+                h.RegistrarDerrota();
+            }
+        }
+        _jogo = null;
+    }
+}

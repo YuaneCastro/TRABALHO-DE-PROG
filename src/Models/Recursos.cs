@@ -27,25 +27,22 @@ public class Recursos
     }
 
     public bool TemSuficiente(int energia, int agua, int metal)
-{
-    // SE A ENERGIA QUE TENHO FOR MENOR DA QUE PRECISO
-    if (_energia < energia)
     {
-        return false;
+        if (_energia < energia)
+        {
+            return false;
+        }
+        if (_agua < agua)
+        {
+            return false;
+        }
+        if (_metal < metal)
+        {
+            return false;
+        }
+        return true;
     }
-    // SE A AGUA QUE TENHO FOR MENOR DA QUE PRECISO
-    if (_agua < agua)
-    {
-        return false;
-    }
-    // SE O METAL QUE TENHO FOR MENOR DO QUE PRECISO
-    if (_metal < metal)
-    {
-        return false;
-    }
-    // SE FOR SUFICINETE PARA TODOS OS RECURSOS, RETORNA TRUE
-    return true;
-}
+
     public void Gastar(int energia, int agua, int metal)
     {
         _energia = _energia - energia;
@@ -59,5 +56,4 @@ public class Recursos
         _agua = _agua + agua;
         _metal = _metal + metal;
     }
-
 }

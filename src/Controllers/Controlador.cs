@@ -687,8 +687,66 @@ public class Controlador
         vista.MostrarMensagem("Módulo demolido.");
     }
 
-    //DS------------
-    private void Desistir(string[] comandos) { }
+    //DS
+    private void Desistir(string[] comandos)
+    {
+        if (comandos.Length != 2)
+        {
+            vista.MostrarInstrucaoInvalida();
+            return;
+        }
+        if (_jogo == null)
+        {
+            vista.MostrarMensagem("Não existe jogo em curso.");
+            return;
+        }
+        Participante participante = _jogo.ProcurarParticipante(comandos[1]);
+        if (participante == null)
+        {
+            vista.MostrarMensagem("Jogador não participa no jogo em curso.");
+            return;
+        }
+        bool eraAVez = (participante == _jogo.RetornarParticipanteDaVez());
+        Mapa mapa = _jogo.RetornarMapa();
+        int numeroBase = participante.RetornarNumeroBase();
+        for (int i = 0; i < 8; i++)
+        {
+            for (int j = 0; j < 8; j++)
+            {
+                // se o modulo pertencer ao jogador apaga
+                Modulo m = mapa.RetornarModulo(i, j);
+                if (m != null && m.RetornarNumeroDono() == numeroBase)
+                {
+                    mapa.RemoverModulo(i, j);
+                }
+            }
+        }
+        participante.Desistir();
+        if (eraAVez)
+        {
+            _jogo.ReiniciarConstrucoes();
+            _jogo.AvancarVez();
+        }
+        // se tiver um jogador restante
+        if (_jogo.RetornarNumeroJogadoresAtivos() == 1)
+        {
+            //pegamos o jogar restante
+            Participante restante = null;
+            foreach (Participante p in _jogo.RetornarParticipantes())
+            {
+                if (p.EstaAtivo())
+                {
+                    restante = p;
+                }
+            }
+            vista.MostrarMensagem("Jogador desistiu. Jogo terminado. Vencedor: " + restante.RetornarJogador().RetornarNome() + ".");
+            List<Participante> vencedores = new List<Participante>();
+            vencedores.Add(restante);
+            FinalizarJogo(vencedores);
+            return;
+        }
+        vista.MostrarMensagem("Jogador desistiu.");
+    }
 
     //TJ
     private void TerminarJogo(string[] comandos)
